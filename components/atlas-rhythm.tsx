@@ -100,14 +100,16 @@ function RhythmFigure({
   ramp,
   domain,
   annotations,
+  annotationLabel,
   cellH,
   top,
   weatherQualifier,
+  subhead,
   source,
   aria,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   /** Line shown in the hover tooltip above the value. */
   tipTitle: string;
   grid: RhythmGrid;
@@ -115,10 +117,14 @@ function RhythmFigure({
   domain: { lo: number; hi: number } | null;
   /** Per-month annotated hour (argmax), aligned with grid.months. */
   annotations: (number | null)[] | null;
+  /** Legend line for the outlined cells, rendered under the panel when annotations exist. */
+  annotationLabel?: string;
   cellH: number;
   top: number;
   /** Weather mini-grids qualify the mean over weather days only. */
   weatherQualifier?: boolean;
+  /** True renders the title as an h3 subhead above the grid instead of a figcaption. */
+  subhead?: boolean;
   source: string;
   aria: string;
 }) {
@@ -130,11 +136,16 @@ function RhythmFigure({
 
   return (
     <figure className="mt-5 first:mt-0">
-      <figcaption className="gg-caption font-semibold">
-        {title}{" "}
-        <span className="ml-1 gg-caption font-medium">{subtitle}</span>
-      </figcaption>
-      <div className="mt-1 overflow-x-auto">
+      {subhead ? (
+        <h3 className="mt-5 first:mt-0 text-lg font-bold tracking-tight">{title}</h3>
+      ) : (
+        <figcaption className="gg-caption font-semibold">
+          {title}{" "}
+          <span className="ml-1 gg-caption font-medium">{subtitle}</span>
+        </figcaption>
+      )}
+      <div className="mt-1 rounded-lg border border-border p-2">
+        <div className="overflow-x-auto">
         <svg
           viewBox={`0 0 ${w} ${h}`}
           className="block h-auto min-w-[640px] w-full"
@@ -197,7 +208,35 @@ function RhythmFigure({
             </g>
           ))}
         </svg>
+        </div>
       </div>
+      {annotations != null && (
+        <div
+          aria-hidden="true"
+          className="mt-1 flex items-center gap-1.5 gg-caption text-muted-foreground"
+        >
+          <svg
+            aria-hidden="true"
+            focusable="false"
+            width={12}
+            height={12}
+            viewBox="0 0 12 12"
+            className="shrink-0"
+          >
+            <rect
+              x={1}
+              y={1}
+              width={10}
+              height={10}
+              rx={2}
+              fill="transparent"
+              stroke="var(--foreground)"
+              strokeWidth={2}
+            />
+          </svg>
+          Outlined cell: {annotationLabel}
+        </div>
+      )}
       {/* legend: gradient from the anchors, ticks computed from the domain */}
       <div aria-hidden="true" className="mt-1 h-2 w-full rounded-full" style={{ background: rampGradientCss(ramp) }} />
       <div
@@ -236,15 +275,15 @@ export function AtlasRhythm() {
   return (
     <div>
       {/* derived sentences, computed from the built grids */}
-      <div className="flex flex-col gap-1 text-sm">
-        <p>
-          In <span className="font-semibold tabular-nums">{eveningPeakMonths}</span> of{" "}
-          <span className="font-semibold tabular-nums">{totalMonths}</span> months, the most expensive
+      <div className="flex flex-col gap-2">
+        <p className="gg-statement">
+          In <span className="tabular-nums">{eveningPeakMonths}</span> of{" "}
+          <span className="tabular-nums">{totalMonths}</span> months, the most expensive
           mean hour falls between 17:00 and 20:00.
         </p>
-        <p>
-          In <span className="font-semibold tabular-nums">{nightCleanMonths}</span> of{" "}
-          <span className="font-semibold tabular-nums">{totalMonths}</span> months, the cleanest mean
+        <p className="gg-statement">
+          In <span className="tabular-nums">{nightCleanMonths}</span> of{" "}
+          <span className="tabular-nums">{totalMonths}</span> months, the cleanest mean
           hour falls between 00:00 and 05:00.
         </p>
       </div>
@@ -254,7 +293,8 @@ export function AtlasRhythm() {
         <div className="mt-2">
           <RhythmFigure
             title="What you pay"
-            subtitle="mean day-ahead price per calendar month and local hour, EUR/MWh; outlined cell = the month's most expensive mean hour"
+            subhead
+            annotationLabel="the month's most expensive mean hour"
             tipTitle="What you pay, mean day-ahead price"
             grid={priceGrid}
             ramp={PRICE_RAMP}
@@ -262,12 +302,13 @@ export function AtlasRhythm() {
             annotations={pricePeakHours}
             cellH={LAYOUT.cell}
             top={LAYOUT.top}
-            source="Source: NL day-ahead price (SMARD.de) via energy-charts.info, CC BY 4.0. Square-root colour scale over the grid's own min to max, computed at build time."
+            source="Mean NL day-ahead price per calendar month and local hour, EUR/MWh. Source: NL day-ahead price (SMARD.de) via energy-charts.info, CC BY 4.0. Square-root colour scale over the grid's own min to max, computed at build time."
             aria={priceAria}
           />
           <RhythmFigure
             title="How clean"
-            subtitle="mean renewable share of generation per calendar month and local hour, %; outlined cell = the month's cleanest mean hour"
+            subhead
+            annotationLabel="the month's cleanest mean hour"
             tipTitle="How clean, mean renewable share of generation"
             grid={renGrid}
             ramp={REN_RAMP}
@@ -275,7 +316,7 @@ export function AtlasRhythm() {
             annotations={renPeakHours}
             cellH={LAYOUT.cell}
             top={LAYOUT.top}
-            source="Source: renewable share of NL generation, ENTSO-E Transparency Platform A75/A65 generation basis. Linear colour scale over the grid's own min to max, computed at build time."
+            source="Mean renewable share of generation per calendar month and local hour, %. Source: renewable share of NL generation, ENTSO-E Transparency Platform A75/A65 generation basis. Linear colour scale over the grid's own min to max, computed at build time."
             aria={renAria}
           />
         </div>
