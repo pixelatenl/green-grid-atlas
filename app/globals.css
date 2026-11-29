@@ -391,17 +391,23 @@
 }
 
 /*
-  Atlas rhythm-grid cells (product-owned). Hover emphasis is a stroke only
-  and annotated cells carry a foreground outline: neither ever changes
-  layout, so nothing grows on hover in either theme.
+  Atlas rhythm-grid cells (product-owned). Hover emphasis is a stroke
+  only: it never changes layout, so nothing grows on hover in either
+  theme. The annotated peak cell is outlined by a separate inset overlay
+  rect drawn inside the cell, one viewBox unit in from each edge, so its
+  stroke paints fully inside the cell and never bleeds into the two-unit
+  grid gaps; fill: none and pointer-events: none keep hover and tooltip
+  events on the underlying fill cell.
 */
 .rhythm-cell:hover {
   stroke: var(--ring);
   stroke-width: 1.5;
 }
 .rhythm-annotation {
+  fill: none;
   stroke: var(--foreground);
   stroke-width: 2;
+  pointer-events: none;
 }
 
 /*
