@@ -22,6 +22,7 @@
   cells, computed here at build time.
 */
 
+import { Fragment } from "react";
 import { snapshot } from "@/data/snapshot";
 import { formatDate } from "@/format-date";
 import {
@@ -188,8 +189,8 @@ function RhythmFigure({
                   ? `mean over ${m.weatherDays} weather days of ${m.fullLabel}`
                   : `mean over ${m.days} days of ${m.fullLabel}`;
                 return (
+                  <Fragment key={hh}>
                   <rect
-                    key={hh}
                     data-tip-visual
                     data-tip-heading={`${m.label}${m.partial ? "*" : ""} · ${hourRangeLabel(hh)}`}
                     data-tip-title={tipTitle}
@@ -201,8 +202,19 @@ function RhythmFigure({
                     height={cellH}
                     rx={2}
                     fill={fill}
-                    className={annotated ? "rhythm-cell rhythm-annotation" : "rhythm-cell"}
+                    className="rhythm-cell"
                   />
+                  {annotated && (
+                    <rect
+                      x={gutter + hh * (cell + gap) + 1}
+                      y={top + mi * (cellH + gap) + 1}
+                      width={cell - 2}
+                      height={cellH - 2}
+                      rx={2}
+                      className="rhythm-annotation"
+                    />
+                  )}
+                  </Fragment>
                 );
               })}
             </g>
