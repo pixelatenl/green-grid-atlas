@@ -85,6 +85,15 @@ const totalMonths = priceGrid.months.length;
 const eveningPeakMonths = pricePeakHours.filter((h) => h != null && h >= 17 && h <= 20).length;
 const nightCleanMonths = renPeakHours.filter((h) => h != null && h >= 0 && h <= 5).length;
 
+/* Exported for the section header's description paragraph: the header
+   sentences and the grids must come from this one build-time derivation
+   so they can never disagree. */
+export const rhythmDerived = {
+  totalMonths,
+  eveningPeakMonths,
+  nightCleanMonths,
+} as const;
+
 const partialLabels = priceGrid.months.filter((m) => m.partial).map((m) => `${m.label}*`);
 const fromLabel = win.from ? formatDate(win.from) : null;
 const toLabel = win.to ? formatDate(win.to) : null;
@@ -286,19 +295,6 @@ export function AtlasRhythm() {
 
   return (
     <div>
-      {/* derived sentences, computed from the built grids */}
-      <div className="flex flex-col gap-2">
-        <p className="gg-statement">
-          In <span className="tabular-nums">{eveningPeakMonths}</span> of{" "}
-          <span className="tabular-nums">{totalMonths}</span> months, the most expensive
-          mean hour falls between 17:00 and 20:00.
-        </p>
-        <p className="gg-statement">
-          In <span className="tabular-nums">{nightCleanMonths}</span> of{" "}
-          <span className="tabular-nums">{totalMonths}</span> months, the cleanest mean
-          hour falls between 00:00 and 05:00.
-        </p>
-      </div>
       <p className="mt-2 gg-caption">Hover any cell for its exact value.</p>
 
       <RhythmTooltip>

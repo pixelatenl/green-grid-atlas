@@ -1,7 +1,7 @@
 import { FamilyHero } from "@/components/family-hero";
 import { GreenWindowCard } from "@/components/green-window-card";
 import { RedHoursCard } from "@/components/red-hours-card";
-import { AtlasRhythm } from "@/components/atlas-rhythm";
+import { AtlasRhythm, rhythmDerived } from "@/components/atlas-rhythm";
 import { Chapters } from "@/components/chapters";
 import { Flows } from "@/components/flows";
 import { RiskIndicators } from "@/components/risk-indicators";
@@ -67,7 +67,10 @@ export default function Home() {
           <>
             Every hour of the trailing window, {snapshot.trailing.from ? formatDate(snapshot.trailing.from) : "n/a"}{" "}
             to {snapshot.trailing.to ? formatDate(snapshot.trailing.to) : "n/a"}, averaged per calendar month and
-            local hour (Europe/Amsterdam). {snapshot.trailing.days.length} days.
+            local hour (Europe/Amsterdam). {snapshot.trailing.days.length} days. In {rhythmDerived.eveningPeakMonths}{" "}
+            of {rhythmDerived.totalMonths} months, the most expensive mean hour falls between 17:00 and 20:00. In{" "}
+            {rhythmDerived.nightCleanMonths} of {rhythmDerived.totalMonths} months, the cleanest mean hour falls
+            between 00:00 and 05:00.
           </>
         }
       >
