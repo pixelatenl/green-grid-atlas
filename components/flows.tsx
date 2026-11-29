@@ -15,16 +15,16 @@ import { YAxis, axisY, niceAxis } from "@/components/chart-axis";
   on the card is the source's: imports positive, exports negative
   (energy-charts cbpf attributes).
 
-  The calendar-year import, export and net history per neighbor lives on
-  in the shared ChartTooltip island: each neighbor group is its own
-  data-tip-root scope carrying that neighbor's series triple and
-  full-height hit strips, one per tooltip label (the flowVolumes years
-  plus the trailing window entry), so hover and tap step through the
-  history inside the group. The bar pair stays focusable as
-  chart-tooltip-trigger at the trailing entry, wide invisible hit strips
-  snap the cursor/tap to the nearest label, the native <title> elements
-  are gone (the custom tooltip plus a browser default would read as two
-  tooltips), and the aria-labels stay as the screen-reader channel.
+  The tooltip always answers the bar under the cursor: each neighbor
+  group is its own data-tip-root scope carrying that neighbor's series
+  triple and one full-height hit strip, so hover, tap and keyboard focus
+  all show exactly the trailing-window entry for that neighbor, matching
+  the printed figures. The calendar-year history was removed from the
+  card by product decision: a hidden time axis has no visible affordance,
+  and its partial-year row could mislead. The bar pair stays focusable
+  as chart-tooltip-trigger, the native <title> elements are gone (the
+  custom tooltip plus a browser default would read as two tooltips), and
+  the aria-labels stay as the screen-reader channel.
 
   The panel gets a computed left y-axis (nice 1/2/5 steps over the
   signed range of all ten bars, zero at the baseline, the unit stated
@@ -38,7 +38,6 @@ const NEIGHBOR_LABELS: Record<string, string> = {
   germany: "Germany",
   norway: "Norway",
   united_kingdom: "United Kingdom",
-  sum: "All neighbors (net)",
 };
 
 /* The trailing window definition used by the chip: the snapshot's
@@ -68,7 +67,7 @@ const round1 = (v: number | null) => (v == null || !Number.isFinite(v) ? null : 
 
 /* ---- build-time computation (Node, from the embedded snapshot) ---- */
 
-const neighbors = Object.keys(NEIGHBOR_LABELS).filter((n) => n !== "sum");
+const neighbors = Object.keys(NEIGHBOR_LABELS);
 const days = snapshot.trailing.days;
 
 /** Trailing-window energy of one flow series: the sum of its positive
@@ -107,15 +106,12 @@ for (const n of [...neighbors, "sum"]) {
   };
 }
 
-const years = snapshot.flowVolumes.years;
-const yearLabels = years.map((y) => String(y.year));
 const trailingLabel = snapshot.trailing.to ? `12 months to ${snapshot.trailing.to}` : "Trailing 12 months";
-const tipLabels = [...yearLabels, trailingLabel];
-const trailingIndex = years.length;
+const tipLabels = [trailingLabel];
 
-/* Tooltip payload: per neighbor an import, export and net series over the
-   calendar years, with the trailing-window figures appended as the value
-   at the extra trailing index. */
+/* Tooltip payload: per neighbor an import, export and net series with a
+   single value, the trailing-window entry, so the tooltip always matches
+   the printed bar figures. */
 const volumeSeries = neighbors.flatMap((n) => {
   const label = NEIGHBOR_LABELS[n];
   const t = trailing[n];
@@ -124,26 +120,26 @@ const volumeSeries = neighbors.flatMap((n) => {
       name: `${label} import`,
       unit: "TWh",
       decimals: 1,
-      values: [...years.map((y) => round1(y.neighbors[n]?.importTWh ?? null)), round1(t.importTWh)],
+      values: [round1(t.importTWh)],
     },
     {
       name: `${label} export`,
       unit: "TWh",
       decimals: 1,
-      values: [...years.map((y) => round1(y.neighbors[n]?.exportTWh ?? null)), round1(t.exportTWh)],
+      values: [round1(t.exportTWh)],
     },
     {
       name: `${label} net`,
       unit: "TWh",
       decimals: 1,
-      values: [...years.map((y) => round1(y.neighbors[n]?.netTWh ?? null)), round1(t.netTWh)],
+      values: [round1(t.netTWh)],
     },
   ];
 });
 
 /** One neighbor group: a nested SVG scope that is its own data-tip-root
     (the old seriesBase pattern), carrying the bar pair, the printed
-    figures, the country label and the full-height hit strips. Local
+    figures, the country label and the full-height hit strip. Local
     coordinates: the nested viewport maps 1:1 onto the panel. */
 function NeighborGroup({
   neighbor,
@@ -169,7 +165,7 @@ function NeighborGroup({
   const exportX = importX + BAR_W + BAR_GAP;
   const importCX = importX + BAR_W / 2;
   const exportCX = exportX + BAR_W / 2;
-  const slice = groupW / tipLabels.length;
+  // data-tip 0 on every trigger: the trailing window is the only label.
   return (
     <svg
       x={gx}
@@ -191,7 +187,7 @@ function NeighborGroup({
           <rect
             className="chart-tooltip-trigger"
             tabIndex={0}
-            data-tip={trailingIndex}
+            data-tip={0}
             data-tip-visual
             data-cx={importCX}
             x={importX}
@@ -211,7 +207,7 @@ function NeighborGroup({
           <rect
             className="chart-tooltip-trigger"
             tabIndex={0}
-            data-tip={trailingIndex}
+            data-tip={0}
             data-tip-visual
             data-cx={exportCX}
             x={exportX}
@@ -229,19 +225,10 @@ function NeighborGroup({
       <text x={groupW / 2} y={H - 5} textAnchor="middle" className="gg-label fill-muted-foreground">
         {label}
       </text>
-      {/* full-height hit strips, one per tooltip label, tiling the group */}
-      {tipLabels.map((_, k) => (
-        <rect
-          key={k}
-          className="chart-hit"
-          data-tip={k}
-          data-cx={(k + 0.5) * slice}
-          x={k * slice}
-          y={0}
-          width={slice}
-          height={H}
-        />
-      ))}
+      {/* one full-height hit strip per group: a generous hover and tap
+          area, and every position in the group answers that same
+          neighbor's trailing entry */}
+      <rect className="chart-hit" data-tip={0} data-cx={groupW / 2} x={0} y={0} width={groupW} height={H} />
     </svg>
   );
 }

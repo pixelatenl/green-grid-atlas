@@ -232,8 +232,8 @@ export function MethodDrawer() {
           <p className="mt-1">
             Every bar chart carries one left y-axis computed at build time from its own series: zero sits at
             the baseline, the top tick is the series maximum rounded up to a human step from the 1, 2, 5 family,
-            with three to five tick values, and the unit is stated once per axis (MW for the day profiles, GW
-            for the flow timelines, TWh for the volume bars). The overlay line in the day profiles is scaled to
+            with three to five tick values, and the unit is stated once per axis (MW for the day profiles, TWh
+            for the cross-border panel). The overlay line in the day profiles is scaled to
             its own maximum, so it deliberately does not share the bar axis; its exact values appear in the
             tooltip on hover, keyboard focus or tap.
           </p>
