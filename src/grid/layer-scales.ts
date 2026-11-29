@@ -141,10 +141,10 @@ export interface RampDef {
   legendFormat: (v: number) => string;
 }
 
-/** "What you pay": mean day-ahead price, square-root positioned. */
+/** "The wholesale price": mean day-ahead price, square-root positioned. */
 export const PRICE_RAMP: RampDef = {
   id: "price",
-  label: "What you pay",
+  label: "The wholesale price",
   unit: "EUR/MWh",
   mode: "sqrt",
   anchors: [

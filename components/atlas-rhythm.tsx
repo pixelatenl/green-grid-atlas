@@ -2,7 +2,7 @@
   The atlas, rebuilt as rhythm grids: two synchronized pure-SVG grids of
   calendar month (rows) by local hour (columns), server-computed at build
   time in Node from the embedded snapshot via src/data/snapshot.ts. Grid
-  one, "What you pay", is the mean NL day-ahead price per (month, hour) in
+  one, "The wholesale price", is the mean NL day-ahead price per (month, hour) in
   EUR/MWh; grid two, "How clean", is the mean renewable share of generation
   per (month, hour) in percent. Below them, the "Weather that shapes it"
   subsection carries three mini-grids on the same month-hour axes.
@@ -300,10 +300,10 @@ export function AtlasRhythm() {
       <RhythmTooltip>
         <div className="mt-2">
           <RhythmFigure
-            title="What you pay"
+            title="The wholesale price"
             subhead
             annotationLabel="the month's most expensive mean hour"
-            tipTitle="What you pay, mean day-ahead price"
+            tipTitle="The wholesale price, mean day-ahead price"
             grid={priceGrid}
             ramp={PRICE_RAMP}
             domain={priceDomain}
