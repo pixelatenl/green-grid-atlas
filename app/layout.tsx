@@ -7,7 +7,7 @@ import { themeInitScriptSrc } from "@/theme";
 /*
   Root layout: the theme bootstrap (no flash of the wrong theme) and the
   shared document shell. The family header/footer live in the (site) route
-  group's layout, so /widget renders without them.
+  group's layout.
 */
 export const metadata: Metadata = {
   metadataBase: new URL(FAMILY.siteUrl),

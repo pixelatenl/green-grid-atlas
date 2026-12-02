@@ -7,7 +7,6 @@ import { Flows } from "@/components/flows";
 import { RiskIndicators } from "@/components/risk-indicators";
 import { EuropeScore } from "@/components/europe-score";
 import { Coda } from "@/components/coda";
-import { EmbedWidget } from "@/components/embed-widget";
 import { FamilySection } from "@/components/family-section";
 import { snapshot, formatNumber } from "@/data/snapshot";
 import { formatDate } from "@/format-date";
@@ -81,19 +80,6 @@ export default function Home() {
       <RiskIndicators />
       <EuropeScore />
       <Coda />
-
-      <FamilySection
-        title="Embed the green window"
-        description="A minimal widget page renders the NL green window and tomorrow's price shape from the same snapshot JSON."
-      >
-        <p className="mb-6 max-w-[62ch] text-sm text-muted-foreground">
-          The widget lives at <code className="rounded bg-muted px-1">/widget</code> (noindex; its canonical URL is
-          this page) and reads the same-origin snapshot at{" "}
-          <code className="rounded bg-muted px-1">/data/snapshot.json</code>. Copy on the widget says
-          snapshot-fresh daily; it is never live.
-        </p>
-        <EmbedWidget />
-      </FamilySection>
     </div>
   );
 }

@@ -160,7 +160,8 @@ async function main() {
   const risk = riskFromSamples(samples, window);
   const profiles = profilesFromSamples(samples, 30);
 
-  // Next-day prices (widget); may 404 before ~13:00 CET (non-critical).
+  // Next-day prices; may 404 before ~13:00 CET (non-critical). The series
+  // currently has no page consumer and is retained in the snapshot for future use.
   const nextDay = await fetchJsonPaced(ecUrl("/v2/price_next_day", { bzn: "NL" }), {
     label: "price_next_day",
     fresh: true,
