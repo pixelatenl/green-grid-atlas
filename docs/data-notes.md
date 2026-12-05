@@ -45,7 +45,9 @@ when a source changes its contract; record the change here with a date.
   `EUR / MWh`, series id `day_ahead_price`. Note: the appendix's "PT1H" for
   the recent window is outdated; recent is PT15M. The pipeline normalizes
   everything to hourly aggregates for rendering and keeps PT15M only where
-  the widget's tomorrow-shape needs it.
+  the next-day price shape needs it. (The embeddable widget was
+  decommissioned 2026-12-02; the next-day price series is retained in the
+  snapshot for future use.)
 - `public_power` NL series ids (unit MW unless noted):
   `cross_border_electricity_trading, nuclear, biomass, fossil_hard_coal,
   fossil_gas, others, waste, wind_offshore, wind_onshore, solar, load,

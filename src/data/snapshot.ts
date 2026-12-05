@@ -5,8 +5,8 @@ import type { RiskIndicator } from "@/grid/risk";
 /*
   Typed view over the committed snapshot (public/data/snapshot.json, written
   by scripts/backfill.mjs and refreshed daily by scripts/snapshot.mjs; the
-  same file is served same-origin at /data/snapshot.json for the widget and
-  embeds). Every figure rendered on the page comes from this module;
+  same file is served same-origin at /data/snapshot.json). Every figure
+  rendered on the page comes from this module;
   components never hardcode statistical literals.
 */
 
