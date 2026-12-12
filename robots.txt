@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://grid-atlas.pixelate.nl/sitemap.xml
