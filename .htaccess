@@ -1,0 +1,6 @@
+# Serve extensionless routes from their .html sibling (e.g. /some-route ->
+# /some-route.html) and tolerate a trailing slash (/some-route/), which would
+# otherwise resolve into the RSC payload directory and 404.
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.*)$ $1.html [L]
